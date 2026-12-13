@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>Smart Eleventh Finger · Virtual Test Lab</title>
+<header><div class="brand"><i data-lucide="hand"></i></div><div><strong>Smart Eleventh Finger</strong><small>VIRTUAL TEST LAB</small></div><b class="version">v1.4</b><div class="spacer"></div><span class="live" id="live">Simulation live</span><button id="reset"><i data-lucide="rotate-ccw"></i>Reset</button></header>
+<nav></nav>
+<main><div id="left"><section id="stage">
+<div id="viewport"></div>
+<div class="top"><span class="chip"><i data-lucide="box"></i> <span id="viewName">Crane bay</span></span><span id="permit" class="chip"></span></div>
+<div id="proximity" class="chip"></div><div id="kinetics"  class="chip"></div><div class="bottom"><span class="chip" id="position"></span><div class="tools"><button id="plan" title="Overhead view" aria-label="Overhead view"><i data-lucide="scan"></i></button><button id="front" title="Front view" aria-label="Front view"><i data-lucide="panel-top"></i></button><button id="closeView"  title="Inspect grip"><i data-lucide="scan-search"></i></button><button id="home" title="Reset camera"><i data-lucide="focus"></i></button><button id="expand" title="Expand view"><i data-lucide="maximize"></i></button></div></div>
+</section>
+<section id="trial">
+<div class="envline"><label>Conditions <select id="condition"></select></label><span id="assumptions"></span></div><div class="trialhead"><h3><i data-lucide="activity"></i>Trial</h3><select aria-label="Scenario" id="profile"></select>
+<label>Travel <select id="speed"><option value=".3">0.3 m/s</option><option value=".6" selected>0.6 m/s</option><option value=".9">0.9 m/s</option></select></label>
+<label>Brake <select id="brake"><option value=".6">0.6 m/s²</option><option value="1.2" selected>1.2 m/s²</option><option value="1.8">1.8 m/s²</option></select></label>
+<button id="demo"><i data-lucide="play"></i>Run release test</button></div>
+<p id="description"></p><div id="readings"></div><div id="metrics"></div><div id="explain"></div></section>
+<section id="flow"><h3><i data-lucide="workflow"></i>Signal path<span class="spacer"></span><span class="live">Live</span></h3><div id="path"></div></section></div>
+<section id="controls">
+<article><h3><i data-lucide="hand"></i>Smart handle<span class="spacer"></span><span class="muted" id="power"></span></h3>
+<button class="accent" id="grip"></button>
+<div id="sensors" class="muted" style="margin-top:12px"></div><div class="line">Capacitive touch <button id="touch" role="switch" aria-label="Capacitive touch"></button></div>
+<label>Grip force <output id="forceVal"></output><input id="force" type="range" aria-label="Grip force" value="0"></label>
+<div class="scale"><span>0%</span><span id="min"></span><span>100%</span></div></article>
+<article><h3><i data-lucide="gamepad-2"></i>Crane remote <span class="spacer"></span><span id="state"></span></h3>
+<div id="pad"></div>
+<div class="hint" id="hint"></div>
+<button id="estop"></button></article>
+</section>
+<section id="detail" hidden></section></main>
+<footer><i data-lucide="info"></i>Virtual prototype only. Timing, forces and motion are illustrative. No connection to real equipment.</footer>
