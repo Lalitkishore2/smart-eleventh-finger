@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "author": "Smart Eleventh Finger",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pressure",
+      "top": 75,
+      "left": 360,
+      "attrs": {
+        "value": "665"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "touch",
+      "top": -100,
+      "left": 75,
+      "attrs": {
+        "label": "touch"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "paddle",
+      "top": -100,
+      "left": 180,
+      "attrs": {
+        "label": "paddle"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "wet",
+      "top": -100,
+      "left": 285,
+      "attrs": {
+        "label": "wet"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "pressure:SIG",
+      "uno:A0",
+      "orange",
+      []
+    ],
+    [
+      "pressure:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "pressure:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "touch:2",
+      "uno:2",
+      "green",
+      []
+    ],
+    [
+      "touch:3",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "paddle:2",
+      "uno:3",
+      "blue",
+      []
+    ],
+    [
+      "paddle:3",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "wet:2",
+      "uno:4",
+      "violet",
+      []
+    ],
+    [
+      "wet:3",
+      "uno:GND.1",
+      "black",
+      []
+    ]
+  ]
+}

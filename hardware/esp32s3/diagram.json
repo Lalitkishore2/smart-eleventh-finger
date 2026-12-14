@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "author": "Smart Eleventh Finger",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pressure",
+      "top": 75,
+      "left": 360,
+      "attrs": {
+        "value": "665"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "touch",
+      "top": -100,
+      "left": 155,
+      "attrs": {
+        "label": "touch"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "paddle",
+      "top": -100,
+      "left": 260,
+      "attrs": {
+        "label": "paddle"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "wet",
+      "top": -100,
+      "left": 365,
+      "attrs": {
+        "label": "wet"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "pressure:SIG",
+      "esp:1",
+      "orange",
+      []
+    ],
+    [
+      "pressure:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "pressure:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "touch:2",
+      "esp:4",
+      "green",
+      []
+    ],
+    [
+      "touch:3",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "paddle:2",
+      "esp:5",
+      "blue",
+      []
+    ],
+    [
+      "paddle:3",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "wet:2",
+      "esp:6",
+      "violet",
+      []
+    ],
+    [
+      "wet:3",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ]
+  ]
+}

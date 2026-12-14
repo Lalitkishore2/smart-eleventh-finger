@@ -1,3 +1,5 @@
+import {bench} from './bench.js'
+let twin=null
 import {conditions,useCondition,current} from './conditions.mjs'
 useCondition('combined')
 import {profiles,event,setup,suite,columns} from './scenarios.mjs'
@@ -7,10 +9,12 @@ import {createIcons,Scan,PanelTop,Hand,RotateCcw,Box,ScanSearch,Focus,Maximize,W
 const icons={Scan,PanelTop,Hand,RotateCcw,Box,ScanSearch,Focus,Maximize,Workflow,Gamepad2,Info,Cpu,Activity,TriangleAlert,ClipboardCheck,BatteryFull,ArrowUp,ArrowLeft,ArrowDown,ArrowRight,LockKeyhole,Unlock,OctagonAlert,Radio,TowerControl,ShieldCheck,MousePointer2,Download,Play,HandGrab,Fingerprint,Gauge,RadioTower,Shield,Container}
 let icon=n=>'<i data-lucide="'+n+'"></i>',refresh=()=>createIcons({icons}),$=id=>document.getElementById(id),m=new Model,tab=0,rows=[],history=[],cache={},view
 const html=(id,s)=>{if(cache[id]!==s){$(id).innerHTML=s;cache[id]=s;return true}}
-const tabs=['3D Simulation','Electronics','Live Monitoring','Fault Injection','Test Reports']
+const tabs=['3D Simulation','Electronics','Live Monitoring','Fault Injection','Test Reports','Hardware & Twin']
 let nav=document.querySelector('nav')
-nav.innerHTML=tabs.map((t,i)=>'<button>'+icon(['box','cpu','activity','triangle-alert','clipboard-check'][i])+t+'</button>').join('')
-Array.from(nav.children).forEach((b,i)=>b.onclick=()=>show(i))
+nav.innerHTML=tabs.map((t,i)=>'<button>'+icon(['box','cpu','activity','triangle-alert','clipboard-check','cpu'][i])+t+'</button>').join('')
+const buttons=Array.from(nav.children)
+buttons.forEach((b,i)=>b.onclick=()=>show(i))
+nav.insertBefore(buttons[5],buttons[1])
 const dirs=['Up','Left','','Right','Down']
 $('pad').innerHTML=dirs.map(d=>d?'<button aria-label="'+d+'" title="Hold to move '+d+'">'+icon('arrow-'+d.toLowerCase())+'</button>':'<div id="center"></div>').join('')
 let pointer=null,key=''
@@ -23,10 +27,10 @@ for(let b of $('pad').querySelectorAll('button')){
 window.onblur=release
 window.onkeydown=e=>{
  if(e.key==='Escape')stop(true)
- if(auto)return
+ if(auto||e.target.type==='number')return
  if(e.target.tagName==='SELECT'||e.target.type==='range'||e.altKey||e.ctrlKey||e.metaKey)return
  let d=e.key.startsWith('Arrow')?e.key.slice(5):e.target.closest?.('#pad')&&[' ','Enter'].includes(e.key)?e.target.ariaLabel:null
- if(d){e.preventDefault();if(!e.repeat&&!m.cmd&&[0,3].includes(tab)){key=e.key;m.press(d)}}
+ if(d){e.preventDefault();if(!e.repeat&&!m.cmd&&[0,3,5].includes(tab)){key=e.key;m.press(d)}}
  if(!e.repeat&&e.code==='KeyG'&&[0,3].includes(tab))grip()
 }
 window.onkeyup=e=>{if(key===e.key)release()}
@@ -114,10 +118,27 @@ $('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('
 $('force').onchange=e=>e.target.blur()
 let faults={paddleOpen:'Paddle stuck open',paddleStuck:'Paddle stuck closed',referenceBlind:'Reference unresponsive',loss:'Radio disconnected',sensor:'Sensor failure',invalid:'Corrupt packets',glove:'Insulating gloves',wet:'Wet electrode',stop:'Emergency stop'}
 function show(i){
- release();tab=i;cache={}
- Array.from(nav.children).forEach((b,j)=>b.classList.toggle('on',i===j))
- $('left').hidden=![0,3].includes(i);$('controls').hidden=i!==0
+ release()
+ if(twin){
+  twin.close()
+  twin=null
+  m=new Model
+  settings()
+  $('force').value=0
+  history=[]
+ }
+ tab=i
+ cache={}
+ document.body.classList.toggle('twin',i===5)
+ buttons.forEach((b,j)=>b.classList.toggle('on',i===j))
+ $('left').hidden=![0,3,5].includes(i);$('controls').hidden=i!==0&&i!==5
  let d=$('detail');d.hidden=i===0;d.innerHTML=''
+ if(i===5){
+  m=new Model
+  settings()
+  history=[]
+  twin=bench(m,release)
+ }
  if(i===1)d.innerHTML='<h3>'+icon('cpu')+'Handle to crane</h3><div class="grid" id="circuits"></div><h3 style="margin-top:24px">Model assumptions</h3><p>The loaded pad, capacitive electrode and opposing spring paddle must agree for 200 ms with a dry moisture reference. The simulation assumes a hand closes the paddle and a single loaded pad does not. A separate reference electrode models wetness. A simulated message is sent every 100 ms. The receiver ignores corrupt, stale and out-of-order packets. Permission expires at 300 ms since the last accepted sample. A stop overrides permission. Return the remote to neutral before commanding movement again.</p><p>Grip sets contact and restores force to 65% if below threshold. Release clears both. Use the touch switch for independent contact. A wet electrode can mimic touch, even without a hand. The reference inhibits all detected wet grips, even genuine ones. A simulated calibration pulse must produce a response. A nonresponsive reference inhibits grip validation. A false dry reading that still responds to calibration may escape detection.</p><p>Travel is limited to −1.05 to 1.65 m horizontally and 0.74 to 2.05 m at the coil center at rest. A planar pendulum runs from the 4.2 m pivot to the coil center. Gravity is 9.81 m/s² and angular damping is 0.32 per second. Drive acceleration is 1 m/s². The hoist tops out at 0.4 m/s. The selected constant braking rate also applies to a stop and to travel limits. On loss of drive command, the simulation coasts for the selected lag before decelerating. This is separate from radio delay. Travel limits remain hard bounds. The original controller still forecasts immediate braking.</p><p>Release measurements start when a valid grip is lost in motion. Total travel tracks the drives through rest, including any travel before the braking request. Peak sway tracks the horizontal distance between coil center and trolley until the next drive command. Plan gap is the minimum horizontal separation between a rectangular coil footprint (1.432 × 1.10 m) and two 0.26 m radius body markers. A negative value indicates overlap. The markers omit limbs and height. Before each powered 10 ms interval, the local drive predicts that interval plus five seconds of braking and sway. A forecast gap below 27 cm triggers a stop and blocks a held remote until neutral. The review threshold remains 25 cm. The prediction assumes exact positions and braking, with no local processing delay. The walking profiles use staggered steps toward the load and back over eight seconds. The controller holds its latest position estimate constant in the forecast. The overhead view shows true outlines and yellow estimated worker rings. Combined conditions use 120 ms tracking lag, 4–8 cm outward bias, a +1.5 to +4.5 point force error and 180 ms brake lag. Severe doubles walking distance, tracking lag and errors, with 350 ms brake lag. These are repeatable assumptions, not crane measurements. The rod is visual only. There is no collision, hand force, rope elasticity or RF propagation model. The 10 ms simulation clock may slow on busy devices.</p>'
  if(i===2)d.innerHTML='<h3>'+icon('activity')+'Live signals · last 20 simulated seconds</h3><div class="grid">'+['Grip force (%)','Permission (0 / 1)','Packet age (0–500 ms, capped)','Coil center height (0–2.1 m)','Drive speed (m/s)','Sway (±1 m)'].map((t,j)=>'<div>'+t+'<output id="val'+j+'"></output><canvas width="550" height="180" id="graph'+j+'"></canvas></div>').join('')+'</div><h3 style="margin-top:25px">Event log</h3><div id="events"></div>'
  if(i===3){
@@ -183,6 +204,7 @@ function update(){
  if(tab===2){monitor();return}
  if(tab===1){html('circuits',[['Grip sensors',(m.cap?'Touch detected':'No touch')+' · '+m.force+'% force'],['Opposing paddle',m.paddle?'Closed':'Open'],['Moisture reference',!m.referenceOK?'Fault':m.moisture?'Wet':'Dry'],['Protective stops',m.guardCount],['Controller',m.stable+' ms stable grip'],['Transmitter',m.battery+'% battery · sequence '+m.seq],['Receiver','Last accepted #'+(m.received||0)+' · '+m.age+' ms old'],['Permission',m.reason],['Remote',m.cmd||'Neutral']].map(([a,b])=>'<div><b>'+a+'</b><p>'+b+'</p></div>').join(''));return}
  if(tab===4)return
+ twin?.draw()
  telemetry()
  let changed=false
  if(tab===3){
@@ -199,7 +221,7 @@ function update(){
  $('state').textContent=m.moving==='Braking'?'Braking':m.blocked?'Rearm':m.moving||(!m.output?'Locked':'Ready')
  $('hint').textContent=m.warning?m.warning:m.blocked?'Release remote to rearm':m.output?'Hold a direction or use arrow keys':m.reason==='No touch'?'Grip the handle to unlock motion':m.reason
  for(let b of $('pad').querySelectorAll('button'))b.classList.toggle('held',b.ariaLabel===m.cmd)
- if(html('path',[['fingerprint','Touch',m.cap?'Detected':'Inactive',m.cap],['gauge','Force',(m.readForce??0).toFixed(1)+'%',m.readForce>=m.threshold],['cpu','Controller',m.sensor?'Fault':m.stable>=200?'Valid':'Waiting',m.stable>=200],['radio','RF link',m.online?'Online':'Lost',m.online],['shield','Permission',m.output?'Granted':'Denied',m.output]].map(([ic,t,v,on])=>'<div class="node '+(on?'ok':'')+'">'+icon(ic)+'<div>'+t+'<em>'+v+'</em></div></div>').join('<span class="connector"></span>')))changed=true
+ if(html('path',[['fingerprint','Touch',m.cap?'Detected':'Inactive',m.cap],['gauge','Force',(m.readForce??0).toFixed(1)+'%',m.readForce>=m.threshold],['cpu','Controller',m.sensor?'Fault':(m.boardReady??(m.stable>=200))?'Valid':'Waiting',m.boardReady??(m.stable>=200)],['radio','RF link',m.online?'Online':'Lost',m.online],['shield','Permission',m.output?'Granted':'Denied',m.output]].map(([ic,t,v,on])=>'<div class="node '+(on?'ok':'')+'">'+icon(ic)+'<div>'+t+'<em>'+v+'</em></div></div>').join('<span class="connector"></span>')))changed=true
  if(changed)refresh()
 }
 show(0)
@@ -207,7 +229,7 @@ try{view=scene($('viewport'))}catch(e){console.error(e);$('viewport').innerHTML=
 let last=performance.now(),acc=0,next=0
 function frame(t){
  acc+=Math.min(250,t-last);last=t
- while(acc>=10){driveTest();m.tick();acc-=10;if(m.time%100===0){history.push([m.force,+m.output,m.age,+m.loadY.toFixed(2),+m.velocity.toFixed(2),+m.offset.toFixed(3)]);if(history.length>201)history.shift()}}
+ while(acc>=10){driveTest();twin?.tick();m.tick();acc-=10;if(m.time%100===0){history.push([m.force,+m.output,m.age,+m.loadY.toFixed(2),+m.velocity.toFixed(2),+m.offset.toFixed(3)]);if(history.length>201)history.shift()}}
  if(t>=next){update();next=t+50}
  if(!$('left').hidden)view?.draw(m)
  requestAnimationFrame(frame)

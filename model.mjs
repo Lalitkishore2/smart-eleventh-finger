@@ -11,7 +11,7 @@ export class Model extends Dynamics{
  this.time+=10
  this.advance()
  this.sensePosition()
- const e=this.error
+ const e=this.boardReady===undefined?this.error:0
  this.readForce=Math.max(0,Math.min(100,this.force+e*(3+1.5*Math.sin(this.time*.013))))
  this.cap=this.touch&&!this.glove||!!this.wet
  // Independent simulated channels, individually fault-injectable.
@@ -23,7 +23,7 @@ export class Model extends Dynamics{
  this.paddle=!!this.paddleStuck||(!this.paddleOpen&&this.touch)
  this.valid=this.referenceOK&&this.paddle&&!this.moisture&&this.cap&&this.readForce>=this.threshold&&!this.sensor&&this.battery>0
  this.stable=this.valid?this.stable+10:0
- if(this.time%100===0&&this.battery&&!this.loss)this.queue.push({at:this.time+this.delay,t:this.time,seq:++this.seq,on:this.stable>=200,bad:this.invalid})
+ if(this.time%100===0&&this.battery&&!this.loss)this.queue.push({at:this.time+this.delay,t:this.time,seq:++this.seq,on:this.boardReady??(this.stable>=200),bad:this.invalid})
  this.queue=this.queue.filter(p=>{
  if(p.at>this.time)return true
  if(!p.bad&&p.t>this.last&&this.time-p.t<300){this.last=p.t;this.rx=p.on;this.received=p.seq}

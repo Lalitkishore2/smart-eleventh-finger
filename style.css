@@ -130,3 +130,23 @@ th{color:var(--dim)}
 #readings{margin-top:6px;color:var(--green)}
 #readings.risk{color:#ff8585}
 #metrics{margin:8px 0;padding:9px 0}
+body:not(.twin) #bench,body:not(.twin) #circuit,.twin #trial,.twin #standard{display:none}
+.twin #circuit{padding:18px}
+#bench .line{margin:10px 0}
+#serial{width:100%}
+#wireMap{display:grid;grid-template-columns:1fr 95px;gap:5px 0;padding:12px;border-radius:10px;background:#101419}
+#wireMap strong{grid-column:2;grid-row:1/5;background:#115464;border:2px solid #277784;display:grid;place-items:center;border-radius:7px}
+.wire{display:flex;align-items:center;gap:10px;color:#a3acb5;font-size:13px}
+.wire i{flex:1;border-bottom:2px solid currentColor}
+.wire b{width:56px}
+.wire code{width:45px;background:#252931;padding:5px}
+.hot{color:var(--green)}
+#packets,#codeView{background:#111417;padding:12px;font:13px/1.5 monospace;overflow:auto;color:#c0e3de;border-radius:7px}
+#packets{height:103px}
+#codeView{max-height:410px}
+.twin .grid>div{min-width:0}
+.editor{flex-wrap:wrap;justify-content:flex-start}
+.editor input{width:75px;padding:8px}
+.twin #left{grid-template-rows:minmax(425px,1fr) auto auto}
+.twin #sync{color:var(--green);font-size:13px}
+@media(max-width:840px){#circuit{margin-top:12px}}
